@@ -28,8 +28,10 @@ jobs:
             rust-targets: ""
     runs-on: ${{ matrix.platform }}
     env:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      # Not named APPLE_CERTIFICATE: Tauri imports that variable itself whenever it
+      # is set, even to an empty string, and fails. The import step below does it.
+      MACOS_CERT: ${{ secrets.APPLE_CERTIFICATE }}
+      MACOS_CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -48,16 +50,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Import Apple Developer ID certificate
-        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        if: runner.os == 'macOS' && env.MACOS_CERT != ''
         run: |
           CERT=$RUNNER_TEMP/cert.p12
           KC=$RUNNER_TEMP/signing.keychain-db
           KC_PW=$(openssl rand -hex 12)
-          echo -n "$APPLE_CERTIFICATE" | base64 --decode -o "$CERT"
+          echo -n "$MACOS_CERT" | base64 --decode -o "$CERT"
           security create-keychain -p "$KC_PW" "$KC"
           security set-keychain-settings -lut 21600 "$KC"
           security unlock-keychain -p "$KC_PW" "$KC"
-          security import "$CERT" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security import "$CERT" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
           security set-key-partition-list -S apple-tool:,apple: -k "$KC_PW" "$KC"
           security list-keychain -d user -s "$KC"
           {
@@ -68,7 +70,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Ad-hoc signing (no Apple certificate configured)
-        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE == ''
+        if: runner.os == 'macOS' && env.MACOS_CERT == ''
         run: echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
 
       - uses: tauri-apps/tauri-action@v0
@@ -94,7 +96,7 @@ jobs:
       # Tauri notarizes the .app but not the .dmg wrapped around it, so
       # Gatekeeper would still complain on first open of the download.
       - name: Notarize and staple the .dmg
-        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        if: runner.os == 'macOS' && env.MACOS_CERT != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -107,7 +109,7 @@ jobs:
           done
 
       - name: Remove signing keychain
-        if: always() && runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        if: always() && runner.os == 'macOS' && env.MACOS_CERT != ''
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
   publish:
