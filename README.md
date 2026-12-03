@@ -15,7 +15,7 @@ Rust and [Tauri 2](https://tauri.app): it uses the system webview, not Electron.
 
 ## Install
 
-Download the latest release from the [Releases page](https://github.com/stanislavkokoshko-ab/downmark/releases):
+Download the latest release from the [Releases page](https://github.com/jvckbrxwn/downmark/releases):
 
 | Platform | File |
 |---|---|
@@ -23,7 +23,11 @@ Download the latest release from the [Releases page](https://github.com/stanisla
 | Windows 10/11 x64 | `Downmark_x.y.z_x64-setup.exe` or `.msi` |
 | Windows on ARM | `Downmark_x.y.z_arm64-setup.exe` |
 
-The Windows build is not code-signed yet. If SmartScreen warns, choose **More info → Run anyway**.
+The builds are not notarized or code-signed yet:
+
+- **macOS** blocks the first launch. Open **System Settings → Privacy & Security** and click
+  **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Downmark.app`.
+- **Windows** SmartScreen may warn. Choose **More info → Run anyway**.
 
 ## Keyboard
 

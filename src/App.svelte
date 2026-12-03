@@ -40,7 +40,7 @@
   import { checkForUpdates } from "./lib/updater";
   import { getEditor, view } from "./lib/view.svelte";
 
-  const REPO = "https://github.com/stanislavkokoshko-ab/downmark";
+  const REPO = "https://github.com/jvckbrxwn/downmark";
   const tab = $derived(activeTab());
   let dropping = $state(false);
 
