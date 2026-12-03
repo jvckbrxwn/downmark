@@ -25,7 +25,10 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-src 'none'; worker-src 'self' blob:",
       "assetProtocol": {
         "enable": true,
-        "scope": { "requireLiteralLeadingDot": false, "allow": [] }
+        "scope": {
+          "requireLiteralLeadingDot": false,
+          "allow": []
+        }
       }
     }
   },
@@ -41,7 +44,12 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["md", "markdown", "mdown", "mkd"],
+        "ext": [
+          "md",
+          "markdown",
+          "mdown",
+          "mkd"
+        ],
         "mimeType": "text/markdown",
         "name": "Markdown Document",
         "description": "Markdown Document",
@@ -52,7 +60,24 @@
     "shortDescription": "Markdown reader and editor",
     "longDescription": "Downmark is a small, fast Markdown reader and editor.",
     "copyright": "© 2026 Stanislav Kokoshko",
-    "macOS": { "minimumSystemVersion": "12.0" },
-    "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } }
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFEMEQwRTQ0MDM0QzlGNzEKUldSeG4wd0RSQTROclY0WTZIZnVNSEFuWDB2L09XU3lIU08ydXdXNExZSUJzenBZWDFoQ3FIUi8K",
+      "endpoints": [
+        "https://github.com/stanislavkokoshko-ab/downmark/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
