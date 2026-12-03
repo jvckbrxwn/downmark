@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="56 56 912 912">
+  <!-- Downmark: two pages, a blue one behind a frosted-glass one.
+       macOS grid: 824 px tile at 100 px inset. This is the Windows variant:
+       cropped tighter and without the tile shadow. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F5F8FD"/>
+      <stop offset="1" stop-color="#CCD7E8"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EA3FF"/>
+      <stop offset="1" stop-color="#2D57E6"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.74"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"/>
+    </linearGradient>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+    <filter id="sheetShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#1B2A55" flood-opacity="0.22"/>
+    </filter>
+    <clipPath id="tile">
+      <rect x="100" y="100" width="824" height="824" rx="185"/>
+    </clipPath>
+  </defs>
+
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#sheen)"/>
+    <rect x="330" y="214" width="380" height="500" rx="46" fill="url(#back)"
+          transform="rotate(-9 520 464)" filter="url(#sheetShadow)"/>
+    <rect x="302" y="290" width="420" height="524" rx="46" fill="url(#glass)"
+          stroke="url(#rim)" stroke-width="6" filter="url(#sheetShadow)"/>
+    <rect x="362" y="352" width="200" height="42" rx="21" fill="#2D57E6"/>
+    <g stroke="#A3B1C8" stroke-width="24" stroke-linecap="round">
+      <path d="M374 452H650M374 514H610M374 576H650M374 638H590M374 700H514"/>
+    </g>
+  </g>
+</svg>
