@@ -3,7 +3,7 @@
 //! native copy/paste.
 
 use tauri::menu::{
-    AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu, SubmenuBuilder,
+    AboutMetadata, Menu, MenuItem, PredefinedMenuItem, SubmenuBuilder,
 };
 use tauri::{AppHandle, Runtime};
 
@@ -89,7 +89,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 
     #[cfg(target_os = "macos")]
     {
-        let app_menu: Submenu<R> = SubmenuBuilder::new(app, "Downmark")
+        let app_menu = SubmenuBuilder::new(app, "Downmark")
             .item(&PredefinedMenuItem::about(app, Some("About Downmark"), Some(about))?)
             .item(&item(app, "check_updates", "Check for Updates…", None)?)
             .separator()
