@@ -1,0 +1,74 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.96078,0.97255,0.99216,1.00000",
+      "srgb:0.80000,0.84314,0.90980,1.00000"
+    ]
+  },
+  "fill-specializations" : [
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.17647,0.18824,0.22353,1.00000",
+          "srgb:0.07843,0.08627,0.10588,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "heading.svg",
+          "name" : "heading",
+          "glass" : false,
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : { "solid" : "srgb:0.43137,0.58431,1.00000,1.00000" }
+            }
+          ]
+        },
+        {
+          "image-name" : "lines.svg",
+          "name" : "lines",
+          "glass" : false,
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : { "solid" : "srgb:0.55686,0.60784,0.69020,1.00000" }
+            }
+          ]
+        },
+        {
+          "image-name" : "sheet.svg",
+          "name" : "sheet",
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : { "solid" : "srgb:0.20784,0.22353,0.26667,1.00000" }
+            }
+          ]
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.2 }
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "back.svg",
+          "name" : "back",
+          "glass" : true
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.3 }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}
