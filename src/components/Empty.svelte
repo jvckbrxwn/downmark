@@ -27,7 +27,7 @@
         {#each app.recent.slice(0, 8) as p (p)}
           <button onclick={() => openPath(p)} title={p}>
             <span class="name">{basename(p)}</span>
-            <span class="dir">{dirname(p)}</span>
+            <span class="dir"><bdi>{dirname(p)}</bdi></span>
           </button>
         {/each}
       </div>

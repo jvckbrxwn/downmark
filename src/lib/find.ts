@@ -1,7 +1,8 @@
 // Find in the rendered document. Uses the CSS Custom Highlight API so the DOM
 // is never modified (no wrapper spans to clean up after each render).
 
-const SKIP = new Set(["SCRIPT", "STYLE", "SVG", "ANNOTATION"]);
+// Mermaid diagrams are searchable: their labels are HTML in <foreignObject>.
+const SKIP = new Set(["SCRIPT", "STYLE", "ANNOTATION"]);
 
 export function findRanges(root: Node, query: string): Range[] {
   const q = query.toLowerCase();
@@ -29,12 +30,32 @@ export function findRanges(root: Node, query: string): Range[] {
   return ranges;
 }
 
-type HighlightRegistry = Map<string, unknown>;
-declare const Highlight: { new (...ranges: Range[]): unknown } | undefined;
+interface HighlightSet {
+  add(r: Range): void;
+  clear(): void;
+}
+type HighlightRegistry = Map<string, HighlightSet>;
+declare const Highlight: { new (...ranges: Range[]): HighlightSet } | undefined;
 
 function registry(): HighlightRegistry | null {
   const css = (globalThis as { CSS?: { highlights?: HighlightRegistry } }).CSS;
   return css?.highlights && typeof Highlight !== "undefined" ? css.highlights : null;
+}
+
+/**
+ * One long-lived Highlight per name, changed in place. WebKit does not repaint
+ * the old ranges when a registry entry is replaced, which leaves stale marks
+ * from earlier keystrokes; Highlight.clear()/add() do invalidate.
+ */
+function highlight(name: string): HighlightSet | null {
+  const reg = registry();
+  if (!reg || typeof Highlight === "undefined") return null;
+  let h = reg.get(name);
+  if (!h) {
+    h = new Highlight();
+    reg.set(name, h);
+  }
+  return h;
 }
 
 export class Finder {
@@ -63,18 +84,19 @@ export class Finder {
   clear(): void {
     this.ranges = [];
     this.index = -1;
-    const reg = registry();
-    reg?.delete("find");
-    reg?.delete("find-current");
+    highlight("find")?.clear();
+    highlight("find-current")?.clear();
   }
 
   private paint(): void {
-    const reg = registry();
+    const all = highlight("find");
+    const cur = highlight("find-current");
     const current = this.ranges[this.index];
-    if (reg && typeof Highlight !== "undefined") {
-      reg.set("find", new Highlight(...this.ranges));
-      if (current) reg.set("find-current", new Highlight(current));
-      else reg.delete("find-current");
+    if (all && cur) {
+      all.clear();
+      for (const r of this.ranges) all.add(r);
+      cur.clear();
+      if (current) cur.add(current);
     } else if (current) {
       // Fallback: select the current match.
       const sel = window.getSelection();

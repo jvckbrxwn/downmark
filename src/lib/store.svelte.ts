@@ -215,17 +215,29 @@ export function unpinFolder(path: string) {
   persistSoon();
 }
 
-/** Ask what to do with unsaved changes. Returns false if the user cancelled. */
+let prompting = false;
+
+/**
+ * Ask what to do with unsaved changes. Returns false if the user cancelled,
+ * or if another prompt is already open: repeated ⌘W / ⌘Q presses while a
+ * dialog is up must not stack more dialogs for the same tab.
+ */
 async function resolveUnsaved(t: Tab): Promise<boolean> {
   if (!isDirty(t)) return true;
-  app.activeId = t.id;
-  const answer = await message(`Do you want to save the changes you made to “${tabTitle(t)}”?`, {
-    title: "Unsaved changes",
-    kind: "warning",
-    buttons: { yes: "Save", no: "Don’t Save", cancel: "Cancel" },
-  });
-  if (answer === "Save" || answer === "Yes") return saveTab(t);
-  return answer === "Don’t Save" || answer === "No";
+  if (prompting) return false;
+  prompting = true;
+  try {
+    app.activeId = t.id;
+    const answer = await message(`Do you want to save the changes you made to “${tabTitle(t)}”?`, {
+      title: "Unsaved changes",
+      kind: "warning",
+      buttons: { yes: "Save", no: "Don’t Save", cancel: "Cancel" },
+    });
+    if (answer === "Save" || answer === "Yes") return saveTab(t);
+    return answer === "Don’t Save" || answer === "No";
+  } finally {
+    prompting = false;
+  }
 }
 
 export async function closeTab(id: number): Promise<boolean> {

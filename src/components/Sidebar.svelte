@@ -100,7 +100,7 @@
         {#each app.recent as p (p)}
           <button class="recent-item" onclick={() => openPath(p)} title={p}>
             <span class="name">{basename(p)}</span>
-            <span class="dir">{dirname(p)}</span>
+            <span class="dir"><bdi>{dirname(p)}</bdi></span>
           </button>
         {/each}
         <button class="side-action" onclick={() => { app.recent = []; persistSoon(); }}>Clear Recent</button>
