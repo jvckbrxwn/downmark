@@ -85,8 +85,7 @@ jobs:
           releaseBody: |
             ## Install
             - **macOS** 12+ (Apple Silicon and Intel): download the `universal.dmg` and drag Downmark to Applications.
-              Not notarized yet: on first launch macOS blocks it. Open **System Settings → Privacy & Security**, scroll down
-              and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/Downmark.app`).
+              Signed with a Developer ID and notarized by Apple.
             - **Windows** 10/11 x64: `x64-setup.exe` (or `.msi`). Windows on ARM: `arm64-setup.exe`.
               Not code-signed yet, so SmartScreen may warn on first run: choose **More info → Run anyway**.
           releaseDraft: true

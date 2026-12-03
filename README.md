@@ -23,11 +23,9 @@ Download the latest release from the [Releases page](https://github.com/jvckbrxw
 | Windows 10/11 x64 | `Downmark_x.y.z_x64-setup.exe` or `.msi` |
 | Windows on ARM | `Downmark_x.y.z_arm64-setup.exe` |
 
-The builds are not notarized or code-signed yet:
-
-- **macOS** blocks the first launch. Open **System Settings → Privacy & Security** and click
-  **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Downmark.app`.
-- **Windows** SmartScreen may warn. Choose **More info → Run anyway**.
+The macOS build is signed with a Developer ID and notarized by Apple. The Windows
+builds are not code-signed yet, so SmartScreen may warn on first run. Choose
+**More info → Run anyway**.
 
 ## Keyboard
 
