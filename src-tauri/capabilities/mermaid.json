@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mermaid-renderer",
+  "description": "Hidden Mermaid renderer window: events only",
+  "windows": [
+    "mermaid"
+  ],
+  "permissions": [
+    "core:event:default"
+  ]
+}

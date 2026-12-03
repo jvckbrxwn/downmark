@@ -1,0 +1,131 @@
+name: Release
+
+# Push a tag like v0.1.0. Builds macOS (universal, signed + notarized when the
+# Apple secrets exist) and Windows x64/arm64, attaches them to a DRAFT release,
+# and publishes it only when every expected asset is present.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - platform: windows-latest
+            args: ""
+            rust-targets: ""
+          - platform: windows-11-arm
+            args: --bundles nsis
+            rust-targets: ""
+    runs-on: ${{ matrix.platform }}
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+
+      - name: Import Apple Developer ID certificate
+        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        run: |
+          CERT=$RUNNER_TEMP/cert.p12
+          KC=$RUNNER_TEMP/signing.keychain-db
+          KC_PW=$(openssl rand -hex 12)
+          echo -n "$APPLE_CERTIFICATE" | base64 --decode -o "$CERT"
+          security create-keychain -p "$KC_PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PW" "$KC"
+          security import "$CERT" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PW" "$KC"
+          security list-keychain -d user -s "$KC"
+          {
+            echo "APPLE_SIGNING_IDENTITY=${{ secrets.APPLE_SIGNING_IDENTITY }}"
+            echo "APPLE_ID=${{ secrets.APPLE_ID }}"
+            echo "APPLE_PASSWORD=${{ secrets.APPLE_PASSWORD }}"
+            echo "APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Ad-hoc signing (no Apple certificate configured)
+        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE == ''
+        run: echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
+          tagName: ${{ github.ref_name }}
+          releaseName: Downmark ${{ github.ref_name }}
+          releaseBody: |
+            ## Install
+            - **macOS** (Apple Silicon and Intel): download the `.dmg`.
+            - **Windows** x64: `x64-setup.exe` or `.msi`. Windows on ARM: `arm64-setup.exe`.
+              The Windows build is not code-signed yet, so SmartScreen may warn on first run: choose **More info → Run anyway**.
+          releaseDraft: true
+          prerelease: false
+          updaterJsonPreferNsis: true
+
+      # Tauri notarizes the .app but not the .dmg wrapped around it, so
+      # Gatekeeper would still complain on first open of the download.
+      - name: Notarize and staple the .dmg
+        if: runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for dmg in src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg; do
+            xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+            xcrun stapler staple "$dmg"
+            xcrun stapler validate "$dmg"
+            gh release upload "$GITHUB_REF_NAME" "$dmg" --clobber
+          done
+
+      - name: Remove signing keychain
+        if: always() && runner.os == 'macOS' && env.APPLE_CERTIFICATE != ''
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the draft once every asset is there
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          printf '%s\n' "$assets"
+          missing=0
+          for pat in '[.]dmg$' '[.]app[.]tar[.]gz$' '[.]app[.]tar[.]gz[.]sig$' '[.]msi$' 'x64-setup[.]exe$' 'arm64-setup[.]exe$' '^latest[.]json$'; do
+            if ! printf '%s\n' "$assets" | grep -qE "$pat"; then
+              echo "::error::no asset matches /$pat/ — leaving $tag as a draft"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
