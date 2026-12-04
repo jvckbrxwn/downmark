@@ -1,11 +1,12 @@
+/* --reader-* come from Settings (src/lib/settings.ts), set on the root. */
 .markdown-body {
-  --size: calc(16px * var(--doc-zoom, 1));
-  max-width: calc(820px * var(--doc-zoom, 1));
+  --size: calc(var(--reader-size, 16px) * var(--doc-zoom, 1));
+  max-width: calc(var(--reader-width, 820px) * var(--doc-zoom, 1));
   margin: 0 auto;
   padding: 36px 48px 120px;
-  font-family: var(--font-doc);
+  font-family: var(--reader-font, var(--font-doc));
   font-size: var(--size);
-  line-height: 1.68;
+  line-height: var(--reader-line, 1.7);
   color: var(--text);
   word-wrap: break-word;
   user-select: text;
@@ -13,6 +14,13 @@
 }
 .mode-split .markdown-body {
   padding: 28px 32px 120px;
+}
+:root[data-reader-wide] .markdown-body {
+  max-width: none;
+}
+:root[data-wrap-code] .markdown-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .markdown-body > :first-child {

@@ -91,7 +91,21 @@
     </div>
   {/if}
 
+  {#if current}
+    <button
+      class="icon-btn"
+      class:on={app.settings.fullWidth}
+      title={`Full width (${isMac ? "⌥⌘W" : "Ctrl+Alt+W"})`}
+      aria-pressed={app.settings.fullWidth}
+      onclick={() => (app.settings.fullWidth = !app.settings.fullWidth)}
+    >
+      <Icon name="width" />
+    </button>
+  {/if}
   <button class="icon-btn" title="Toggle light / dark" onclick={toggleTheme}>
     <Icon name={look.dark ? "sun" : "moon"} />
+  </button>
+  <button class="icon-btn" title={`Settings (${isMac ? "⌘," : "Ctrl+,"})`} onclick={() => (app.settingsOpen = true)}>
+    <Icon name="sliders" />
   </button>
 </header>

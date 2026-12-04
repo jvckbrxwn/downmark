@@ -11,6 +11,8 @@ Rust and [Tauri 2](https://tauri.app): it uses the system webview, not Electron.
 - **Math and diagrams**: KaTeX (`$…$`, `$$…$$`, ```` ```math ````) and Mermaid. Both load only when a document uses them.
 - **Outline, folder tree, and recent files** in the sidebar. Tabs are restored on launch.
 - Find (⌘F), print / Save as PDF (⌘P), light/dark that follows the OS, zoom, drag and drop, and the `.md` file association.
+- **Full width** in one click (top bar button or ⌥⌘W), like Notion.
+- **Settings** (⌘,): theme (System / Light / Dark), reader font, text size, line spacing and width, wrapping of long code lines, editor text size and line numbers.
 - **Low memory**: about 85 MB in total for a typical document on macOS (app plus WebKit processes).
 
 ## Install
@@ -37,7 +39,9 @@ builds are not code-signed yet, so SmartScreen may warn on first run. Choose
 | Find | ⌘F | Ctrl+F |
 | Tabs | ⌘1…9, ⌃Tab, ⌘W | Ctrl+1…9, Ctrl+Tab, Ctrl+W |
 | Sidebar / Theme | ⌘\ / ⇧⌘L | Ctrl+\ / Ctrl+Shift+L |
+| Full width | ⌥⌘W | Ctrl+Alt+W |
 | Zoom | ⌘= / ⌘- / ⌘0 | Ctrl+= / Ctrl+- / Ctrl+0 |
+| Settings | ⌘, | Ctrl+, |
 | Print / PDF | ⌘P | Ctrl+P |
 
 ## Build from source

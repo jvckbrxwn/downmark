@@ -7,6 +7,7 @@
   import Empty from "./components/Empty.svelte";
   import FindBar from "./components/FindBar.svelte";
   import Preview from "./components/Preview.svelte";
+  import SettingsDialog from "./components/SettingsDialog.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TopBar from "./components/TopBar.svelte";
   import { api, on } from "./lib/api";
@@ -36,6 +37,7 @@
     snapshot,
     tabTitle,
   } from "./lib/store.svelte";
+  import { applySettings } from "./lib/settings";
   import { applyTheme, toggleTheme } from "./lib/theme.svelte";
   import { checkForUpdates } from "./lib/updater";
   import { getEditor, view } from "./lib/view.svelte";
@@ -50,14 +52,14 @@
     (async () => {
       const saved = await loadPersisted();
       applyTheme();
-      for (const t of saved.tabs ?? []) {
+      for (const t of app.settings.restoreTabs ? (saved.tabs ?? []) : []) {
         await openPath(t.path, { activate: false, mode: t.mode, line: t.line });
       }
       const restored = app.tabs[saved.active ?? 0] ?? app.tabs[0];
       if (restored) app.activeId = restored.id;
       await openPaths(await api.takeOpenedFiles());
       app.loaded = true;
-      setTimeout(() => checkForUpdates(false), 4000);
+      if (app.settings.autoUpdate) setTimeout(() => checkForUpdates(false), 4000);
     })();
 
     unlisten.push(on.menu(onMenu));
@@ -95,6 +97,8 @@
   });
 
   // ---------- persistence & window title ----------
+  $effect(() => applySettings(app.settings));
+
   $effect(() => {
     JSON.stringify(snapshot());
     if (app.loaded) persistSoon();
@@ -185,6 +189,7 @@
       case "mode_edit": return setMode("edit");
       case "mode_cycle": return cycleMode();
       case "sidebar": app.sidebarOpen = !app.sidebarOpen; return;
+      case "full_width": app.settings.fullWidth = !app.settings.fullWidth; return;
       case "theme": return toggleTheme();
       case "zoom_in": return zoom(0.1);
       case "zoom_out": return zoom(-0.1);
@@ -192,6 +197,7 @@
       case "next_tab": return activateOffset(1);
       case "prev_tab": return activateOffset(-1);
       case "check_updates": return checkForUpdates(true);
+      case "settings": app.settingsOpen = true; return;
       case "website": return openUrl(REPO);
     }
   }
@@ -276,4 +282,5 @@
     </main>
   </div>
   {#if dropping}<div class="drop-overlay">Drop to open</div>{/if}
+  {#if app.settingsOpen}<SettingsDialog />{/if}
 </div>

@@ -2,7 +2,7 @@
 // from Rust (syntect themes) and is fetched once per theme.
 
 import { api } from "./api";
-import { app, persistSoon } from "./store.svelte";
+import { app, persistSoon, type Theme } from "./store.svelte";
 
 const mq = window.matchMedia("(prefers-color-scheme: dark)");
 export const look = $state({ dark: mq.matches });
@@ -33,8 +33,8 @@ export function toggleTheme() {
   persistSoon();
 }
 
-export function followSystem() {
-  app.theme = "system";
+export function setTheme(theme: Theme) {
+  app.theme = theme;
   applyTheme();
   persistSoon();
 }

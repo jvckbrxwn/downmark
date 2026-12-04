@@ -10,7 +10,7 @@
 }
 .editor .cm-editor {
   height: 100%;
-  font-size: calc(13.5px * var(--doc-zoom, 1));
+  font-size: calc(var(--editor-size, 13.5px) * var(--doc-zoom, 1));
   color: var(--text);
   background: var(--bg);
 }
@@ -29,8 +29,18 @@
 .mode-edit .editor .cm-content {
   margin: 0 auto;
 }
+:root[data-reader-wide] .mode-edit .editor .cm-content {
+  max-width: none;
+}
 .editor .cm-line {
   padding: 0 18px 0 10px;
+}
+/* Settings → Editor → Line numbers off. */
+:root[data-no-line-numbers] .editor .cm-gutters {
+  display: none;
+}
+:root[data-no-line-numbers] .editor .cm-line {
+  padding-left: 18px;
 }
 .editor .cm-gutters {
   background: var(--bg);

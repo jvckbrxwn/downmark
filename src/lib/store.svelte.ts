@@ -4,6 +4,7 @@
 import { message, open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { api, type Eol } from "./api";
 import { basename, dirname, isTextFile } from "./paths";
+import { DEFAULTS, normalizeSettings, type Settings } from "./settings";
 
 export type Mode = "view" | "split" | "edit";
 export type Theme = "system" | "light" | "dark";
@@ -37,6 +38,7 @@ interface Persisted {
   tabs?: { path: string; mode: Mode; line?: number }[];
   active?: number;
   lastUpdateCheck?: number;
+  settings?: unknown;
 }
 
 const MAX_RECENT = 20;
@@ -54,6 +56,8 @@ export const app = $state({
   recent: [] as string[],
   pinned: [] as string[],
   lastUpdateCheck: 0,
+  settings: { ...DEFAULTS } as Settings,
+  settingsOpen: false,
   findOpen: false,
   error: null as string | null,
   loaded: false,
@@ -81,6 +85,7 @@ export async function loadPersisted(): Promise<Persisted> {
   app.recent = s.recent ?? [];
   app.pinned = s.pinned ?? [];
   app.lastUpdateCheck = s.lastUpdateCheck ?? 0;
+  app.settings = normalizeSettings(s.settings);
   return s;
 }
 
@@ -99,6 +104,7 @@ export function snapshot(): Persisted {
     tabs: saved.map((t) => ({ path: t.path!, mode: t.mode, line: Math.floor(t.line) })),
     active: Math.max(0, active),
     lastUpdateCheck: app.lastUpdateCheck,
+    settings: { ...app.settings },
   };
 }
 

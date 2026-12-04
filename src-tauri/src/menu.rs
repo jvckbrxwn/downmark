@@ -39,6 +39,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     #[cfg(not(target_os = "macos"))]
     let file = file
         .separator()
+        .item(&item(app, "settings", "Settings…", Some("Ctrl+,"))?)
+        .separator()
         .item(&item(app, "quit", "Exit", Some("Ctrl+Q"))?);
     let file = file.build()?;
 
@@ -61,6 +63,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item(app, "mode_cycle", "Cycle Mode", Some("CmdOrCtrl+E"))?)
         .separator()
         .item(&item(app, "sidebar", "Toggle Sidebar", Some("CmdOrCtrl+\\"))?)
+        .item(&item(app, "full_width", "Toggle Full Width", Some("CmdOrCtrl+Alt+W"))?)
         .item(&item(app, "theme", "Toggle Light / Dark", Some("CmdOrCtrl+Shift+L"))?)
         .separator()
         .item(&item(app, "zoom_in", "Zoom In", Some("CmdOrCtrl+="))?)
@@ -92,6 +95,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         let app_menu = SubmenuBuilder::new(app, "Downmark")
             .item(&PredefinedMenuItem::about(app, Some("About Downmark"), Some(about))?)
             .item(&item(app, "check_updates", "Check for Updates…", None)?)
+            .separator()
+            .item(&item(app, "settings", "Settings…", Some("Cmd+,"))?)
             .separator()
             .item(&PredefinedMenuItem::services(app, None)?)
             .separator()
